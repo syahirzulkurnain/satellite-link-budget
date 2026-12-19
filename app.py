@@ -6,7 +6,16 @@ import json
 from src.application import link_payload, geometry_payload, orbit_payload
 from src.calculators import catalog_payload, calculator_payload
 
-WEB_FILE=Path(__file__).resolve().parent/"web"/"index.html"
+ROOT=Path(__file__).resolve().parent
+WEB_FILE=ROOT/"web"/"index.html"
+BRAND_DIR=ROOT/"assets"/"branding"
+# Exact routes only; never expose the repository, arbitrary files or directory listings.
+BRAND_ROUTES={
+    "/favicon.ico": ("favicon.ico","image/x-icon"),
+    "/brand/mark.png": ("favicon.png","image/png"),
+    "/brand/banner.png": ("github-banner.png","image/png"),
+}
+VERSION="0.6.0"
 MAX_BODY=64*1024
 
 class LabHandler(BaseHTTPRequestHandler):
@@ -41,9 +50,13 @@ class LabHandler(BaseHTTPRequestHandler):
         if self.path in ("/","/index.html"):
             self._send(200,WEB_FILE.read_bytes(),"text/html; charset=utf-8")
         elif self.path=="/api/health":
-            self._json(200,{"status":"ok","engine":"Python RF & orbital engine","version":"0.5.0"})
-        elif self.path=="/favicon.ico":
-            self._send(204,b"","image/x-icon")
+            self._json(200,{"status":"ok","engine":"Python RF & orbital engine","version":VERSION,"product":"SatLink Lab"})
+        elif self.path in BRAND_ROUTES:
+            name,content_type=BRAND_ROUTES[self.path]
+            path=BRAND_DIR/name
+            if not path.is_file():
+                self._json(404,{"error":"Brand asset not installed"});return
+            self._send(200,path.read_bytes(),content_type)
         else:
             self._json(404,{"error":"Not found"})
 
@@ -79,7 +92,7 @@ def make_server(port=8000):
 def main():
     p=ArgumentParser(description=__doc__);p.add_argument("--port",type=int,default=8000);a=p.parse_args()
     with make_server(a.port) as server:
-        print(f"Satellite Link Budget Engineering Lab | http://127.0.0.1:{server.server_address[1]}",flush=True)
+        print(f"SatLink Lab V{VERSION} | http://127.0.0.1:{server.server_address[1]}",flush=True)
         print("Local only. Press Ctrl+C to stop.",flush=True)
         try: server.serve_forever()
         except KeyboardInterrupt: print("\nServer stopped.")
