@@ -18,7 +18,7 @@ class BrandingTests(unittest.TestCase):
     def test_header_and_favicon_link(self):
         with urlopen(self.url,timeout=5) as r:
             page=r.read().decode()
-        self.assertIn('<title>SatLink Lab · V0.6.0</title>',page)
+        self.assertIn(f'<title>SatLink Lab · V{VERSION}</title>',page)
         self.assertIn('href="/favicon.ico"',page)
         self.assertIn('src="/brand/mark.png"',page)
         self.assertIn('id="aboutBtn"',page)

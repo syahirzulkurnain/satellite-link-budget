@@ -21,7 +21,7 @@ def R(label,value,unit,working):
     if isinstance(value,(int,float)) and not isinstance(value,bool) and not isfinite(value):
         raise ValueError("Result outside the supported numeric range")
     return dict(label=label,value=value,unit=unit,working=working)
-def n(x): return format(x,'.9g')
+def n(x): return format(x,'.6g')
 def add(key,category,title,fields,formulas,note,fn):
     CATALOG[key]=dict(id=key,category=category,title=title,fields=fields,formulas=formulas,note=note)
     FUNCTIONS[key]=fn
@@ -29,6 +29,10 @@ def catalog_payload():
     return [{**c,"outputs":[{"label":r["label"],"unit":r["unit"]} for r in
             calculator_payload(c["id"],{f["key"]:f["default"] for f in c["fields"]})["results"]]}
             for c in CATALOG.values()]
+# Validate the named UI quantity before handing it to shared engine functions.
+_POSITIVE = {"power": {"w"}, "op_power": {"w"}, "gt": {"t"},
+             "occupied": {"r"}, "allocated": {"b"}, "geometry": {"h"}}
+_NONNEGATIVE = {"losses": {"a", "r", "p", "t"}}
 def calculator_payload(key,inputs):
     if not isinstance(key,str) or key not in CATALOG: raise ValueError("Unknown calculator")
     if not isinstance(inputs,dict): raise ValueError("Expected calculator inputs")
@@ -36,6 +40,15 @@ def calculator_payload(key,inputs):
     for f in CATALOG[key]['fields']:
         v=finite(inputs.get(f['key']),f['label'])
         if abs(v)>1e9: raise ValueError(f"{f['label']} exceeds the supported training input range")
+        label = f"{f['label']} ({f['unit']})" if f['unit'] else f['label']
+        if f['key'] in _POSITIVE.get(key, ()):
+            positive(v, label)
+        if f['key'] in _NONNEGATIVE.get(key, ()):
+            nonnegative(v, label)
+        if key == "geometry" and f['key'] in ("lat", "lon", "slon"):
+            limit = 90 if f['key'] == "lat" else 180
+            if not -limit <= v <= limit:
+                raise ValueError(f"{f['label']} must be between {-limit} and {limit} degrees")
         values.append(v)
     return dict(id=key,results=FUNCTIONS[key](*values))
 def integer(x,label):
@@ -63,7 +76,7 @@ add("gain",RF,"Parabolic antenna gain",[F("d","Dish diameter","m",1.2),F("eta","
     ["λ = c/f","G = 10 log₁₀[η(πD/λ)²]"],"Efficiency is a fraction (0 < η ≤ 1), not percentage.",gain)
 def hpbw(d,f):
     l=wavelength_m(ghz_to_hz(f))
-    return [R("Estimated HPBW",70*l/positive(d,"dish diameter"),"°",f"70 × {n(l)} / {n(d)}")]
+    return [R("Estimated HPBW (approx.)",70*l/positive(d,"dish diameter"),"°",f"70 × {n(l)} / {n(d)}")]
 add("hpbw",RF,"Approximate antenna beamwidth",[F("d","Dish diameter","m",1.2),F("f","Frequency","GHz",11.7)],
     ["HPBW ≈ 70 λ/D"],"Training approximation from the course convention; actual beamwidth depends on aperture illumination and antenna design.",hpbw)
 
@@ -105,8 +118,8 @@ def share(b,tp,e):
 add("share",TX,"Equal-PSD satellite power sharing",[F("b","Occupied bandwidth","MHz",6.87),F("tp","Transponder bandwidth","MHz",36),F("e","Full operating EIRP","dBW",49.53)],
     ["p = Bocc/BTP","ΔP = 10 log₁₀(p)","EIRPcarrier = EIRPoperating + ΔP"],"Equal power spectral density assumption, 0 < p ≤ 1. Full EIRP is already backed off. No intermodulation model.",share)
 add("cn0",LINK,"Carrier-to-noise density ratio",[F("c","Isotropic carrier","dBW",-140.88),F("gt","Receiver G/T","dB/K",9.56)],
-    ["Kterm = −10 log₁₀(k)","C/N₀ = Ciso + G/T + Kterm"],"k = 1.380649 × 10⁻²³ J/K. Thermal noise only.",
-    lambda c,g:[R("Boltzmann term",-db10(SI.boltzmann_j_k),"dB",f"−10 log₁₀({SI.boltzmann_j_k})"),R("C/N₀",carrier_to_noise_density_dbhz(c,g),"dB-Hz",f"{n(c)} + {n(g)} + {n(-db10(SI.boltzmann_j_k))}")])
+    ["k_dB = 10 log₁₀(k / [1 W/(K·Hz)])","C/N₀ = Ciso + G/T − k_dB"],"k = 1.380649 × 10⁻²³ J/K. k_dB ≈ −228.599 dBW/(K·Hz); the positive correction is its numerical negative. Thermal noise only.",
+    lambda c,g:[R("Boltzmann correction (−k_dB)",-db10(SI.boltzmann_j_k),"numeric dB correction",f"−10 log₁₀({SI.boltzmann_j_k})"),R("C/N₀",carrier_to_noise_density_dbhz(c,g),"dB-Hz",f"{n(c)} + {n(g)} + {n(-db10(SI.boltzmann_j_k))}")])
 add("cn",LINK,"Carrier-to-noise ratio",[F("cn0","C/N₀","dB-Hz",94.79),F("b","Noise bandwidth","MHz",6.87)],
     ["C/N = C/N₀ − 10 log₁₀(Bnoise)"],"Noise bandwidth in Hz; compare only like reference bandwidths.",
     lambda c,b:[R("C/N",carrier_to_noise_db(c,mhz_to_hz(b)),"dB",f"{n(c)} − 10 log₁₀({n(b)} × 10⁶)")])
@@ -135,10 +148,10 @@ add("gross",MODEM,"Gross coded data rate",[F("r","Net rate","Mbps",8),F("fec","F
     ["Rgross = Rnet/(RFEC × ηctrl × ηframe)"],"All three factors are fractions in (0, 1].",
     lambda r,f,c,h:[R("Gross rate",rates(r,4,f,c,h).gross_rate_bps/1e6,"Mbps",f"{n(r)} / ({n(f)} × {n(c)} × {n(h)})")])
 add("symbols",MODEM,"Symbol rate",[F("r","Gross coded rate","Mbps",11.46),F("m","Modulation order M","",4)],
-    ["Rs = Rgross/log₂(M)"],"Gross coded bit rate divided by bits per symbol.",
+    ["R_sym = Rgross/log₂(M)"],"Gross coded bit rate divided by bits per symbol.",
     lambda r,m:[R("Symbol rate",rates(r,m).symbol_rate_baud/1e6,"MBaud",f"{n(r)} / log₂({n(m)})")])
 add("occupied",MODEM,"Occupied bandwidth",[F("r","Symbol rate","MBaud",5.73),F("a","Roll-off factor","fraction",.2)],
-    ["Bocc = Rs(1 + α)"],"Roll-off must be between 0 and 1; training raised-cosine bandwidth convention.",
+    ["Bocc = R_sym(1 + α)"],"Roll-off must be between 0 and 1; training raised-cosine bandwidth convention.",
     lambda r,a:[R("Occupied bandwidth",rates(r*2,4,roll=a).occupied_bandwidth_hz/1e6,"MHz",f"{n(r)} × (1 + {n(a)})")])
 add("allocated",MODEM,"Allocated bandwidth",[F("b","Occupied bandwidth","MHz",6.87),F("g","Guard fraction","fraction",.05)],
     ["Ballocated = Bocc(1 + guard fraction)"],"Guard is an additional fraction of occupied bandwidth, not per-edge guard.",
@@ -150,11 +163,11 @@ def geom(lat,lon,slon,h):
     return [R("Absolute wrapped longitude difference",r.longitude_difference_deg,"°",f"|wrap({n(slon)} − {n(lon)})|"),
             R("Central angle",r.central_angle_deg,"°",f"acos(cos({n(lat)}°) × cos({n(signed)}°))"),
             R("Slant range",r.slant_range_km,"km",f"√({n(rs)}² + {n(re)}² − 2 × {n(rs)} × {n(re)} × cos({n(r.central_angle_deg)}°))"),
-            R("Elevation",r.elevation_deg,"°",f"atan2({n(up)}, √({n(east)}² + {n(north)}²))"),
+            R("Elevation",r.elevation_deg,"°",f"atan2({n(up)}, √(({n(east)})² + ({n(north)})²))"),
             R("Azimuth",r.azimuth_deg,"°",f"wrap360(atan2({n(east)}, {n(north)}))" if r.azimuth_deg is not None else "Undefined at pole or zero horizontal projection."),
             R("Visibility","Above horizon" if r.visible else "Blocked / at horizon","","Elevation > 0°")]
 add("geometry",GEO,"Satellite look angles and slant range",[F("lat","Station latitude","°",4),F("lon","Station longitude (east positive)","°",102),F("slon","Satellite longitude (east positive)","°",100),F("h","Satellite altitude","km",35786)],
-    ["Δλ = wrap(λsat − λstation)","γ = acos(cos φ cos Δλ)","Rs = Re + h; d = √(Rs² + Re² − 2RsRe cos γ)","E = Rs sin Δλ; N = −Rs sin φ cos Δλ; U = Rs cos φ cos Δλ − Re","Elevation = atan2(U, √(E² + N²)); Azimuth = wrap360(atan2(E,N))","Visible if elevation > 0°"],"Spherical Earth Re = 6378 km, equatorial satellite snapshot. Azimuth clockwise from north, undefined at poles/zenith. No horizon clearance or propagation model.",geom)
+    ["Δλ = wrap(λsat − λstation)","γ = acos(cos φ cos Δλ)","r_sat = Re + h; d = √(r_sat² + Re² − 2r_sat Re cos γ)","E = r_sat sin Δλ; N = −r_sat sin φ cos Δλ; U = r_sat cos φ cos Δλ − Re","Elevation = atan2(U, √(E² + N²)); Azimuth = wrap360(atan2(E,N))","Visible if elevation > 0°"],"Spherical Earth Re = 6378 km, equatorial satellite snapshot. Azimuth clockwise from north, undefined at poles/zenith. No horizon clearance or propagation model.",geom)
 def orbit(a,e,i,O,w,v):
     r=calculate_orbit(OrbitalElements(O,i,w,e,v,a))
     rad=r.radius_km; u=w+v; mu=EARTH_MU_KM3_S2; re=EARTH_RADIUS_KM

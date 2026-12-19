@@ -15,7 +15,7 @@ BRAND_ROUTES={
     "/brand/mark.png": ("favicon.png","image/png"),
     "/brand/banner.png": ("github-banner.png","image/png"),
 }
-VERSION="0.6.0"
+VERSION="0.6.1"
 MAX_BODY=64*1024
 
 class LabHandler(BaseHTTPRequestHandler):

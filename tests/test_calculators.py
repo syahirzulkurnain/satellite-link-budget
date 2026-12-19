@@ -98,6 +98,36 @@ class CalculatorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Satellite longitude'):
             geometry_payload(dict(gLat=4,gLon=102,satLon=400,alt=35786))
 
+    def test_named_propagation_losses(self):
+        for key,label in [('a','Atmospheric'),('r','Rain'),('p','Polarisation'),('t','Pointing')]:
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError,label):
+                calc('losses',**{key:-1})
+    def test_named_bandwidth_quantities(self):
+        with self.assertRaisesRegex(ValueError,r'Symbol rate \(MBaud\)'):
+            calc('occupied',r=0)
+        with self.assertRaisesRegex(ValueError,r'Occupied bandwidth \(MHz\)'):
+            calc('allocated',b=0)
+    def test_named_linear_quantities(self):
+        for key,kw,label in [('power',{'w':0},'Power'),('op_power',{'w':-1},'Saturated power'),('gt',{'t':0},'System temperature')]:
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError,label):
+                calc(key,**kw)
+    def test_calculator_geometry_range_labels(self):
+        for kw,label in [({'lat':91},'Station latitude'),({'lon':181},'Station longitude'),({'slon':181},'Satellite longitude'),({'h':0},'Satellite altitude')]:
+            with self.subTest(kw=kw), self.assertRaisesRegex(ValueError,label):
+                calc('geometry',**kw)
+    def test_geometry_negative_squared_parentheses(self):
+        working=calc('geometry')[3]['working']
+        self.assertRegex(working,r'\(\-\d+(?:\.\d+)?\)²')
+    def test_unambiguous_reference_symbols(self):
+        self.assertIn('R_sym',CATALOG['symbols']['formulas'][0])
+        self.assertIn('r_sat',CATALOG['geometry']['formulas'][2])
+        self.assertIn('numeric dB correction',calc('cn0')[0]['unit'])
+        self.assertAlmostEqual(value('cn0'),-10*math.log10(1.380649e-23))
+    def test_presentation_precision_not_engine_rounding(self):
+        self.assertIn('approx.',calc('hpbw')[0]['label'])
+        self.assertAlmostEqual(value('hpbw'),70*(299792458/11.7e9)/1.2,places=12)
+        self.assertNotIn('41.7029668',calc('gain')[1]['working'])
+
 class CalculatorHTTPTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
