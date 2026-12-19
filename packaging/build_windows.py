@@ -1,4 +1,4 @@
-"""Build a Windows portable preview from an allowlisted source tree.
+"""Build a Windows portable release package from an allowlisted source tree.
 
 Run at repo root: python packaging/build_windows.py
 No install or publishing is done by this script.
@@ -65,13 +65,13 @@ def main():
     if output == ROOT or ROOT in output.parents:
         raise SystemExit("Choose an output directory outside the Git repository")
     output.mkdir(parents=True, exist_ok=True)
-    name = f"SatLinkLab-V{VERSION}-Windows-{arch}-Preview"
+    name = f"SatLinkLab-V{VERSION}-Windows-{arch}"
     archive = output / (name + ".zip")
     sha = output / (name + ".zip.sha256")
     if archive.exists() or sha.exists():
         raise SystemExit(f"Output already exists. Move it or use --output-dir: {archive}")
     for file in [*DATA_FILES, "assets/branding/satlink-icon.ico", "launcher.py",
-                 "packaging/START_HERE.txt", f"docs/SatLink_Lab_User_Guide_V{VERSION}.pdf"]:
+                 "packaging/START_HERE.txt", "LICENSE", "packaging/NOTICE.txt", f"docs/SatLink_Lab_User_Guide_V{VERSION}.pdf"]:
         if not (ROOT / file).is_file():
             raise SystemExit(f"Required file missing: {file}")
     print(f"Building {name} with Python {platform.python_version()} ({target})", flush=True)
@@ -98,6 +98,7 @@ def main():
         if result.get("status") != "PASS" or result.get("version") != VERSION:
             raise RuntimeError("Packaged self-test failed")
         shutil.copy2(ROOT / "packaging/START_HERE.txt", bundle / "START_HERE.txt")
+        shutil.copy2(ROOT / "LICENSE", bundle / "LICENSE")
         shutil.copy2(ROOT / f"docs/SatLink_Lab_User_Guide_V{VERSION}.pdf", bundle / "User_Guide.pdf")
         # Preserve interpreter notices when provided by the installation.
         notices = bundle / "notices"
@@ -111,7 +112,7 @@ def main():
         (bundle / "BUILD_INFO.json").write_text(json.dumps({
             "product": "SatLink Lab", "version": VERSION, "architecture": arch,
             "python": platform.python_version(), "pyinstaller": PYINSTALLER,
-            "packaged_self_test": result, "release_status": "PRIVATE PREVIEW"
+            "packaged_self_test": result, "release_status": "VERSIONED RELEASE BUILD"
         }, indent=2) + "\n", encoding="utf-8")
         # Only the generated bundle is zipped, never the repository, workbook or slides.
         temporary_archive = temp / archive.name
@@ -122,7 +123,7 @@ def main():
         with zipfile.ZipFile(temporary_archive) as z:
             if z.testzip() is not None:
                 raise RuntimeError("ZIP integrity test failed")
-        # Exclusive creation avoids silently replacing a previous preview.
+        # Exclusive creation avoids silently replacing a previous build.
         with temporary_archive.open("rb") as f, archive.open("xb") as out:
             shutil.copyfileobj(f, out)
         with sha.open("x", encoding="ascii") as f:

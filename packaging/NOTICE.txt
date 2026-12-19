@@ -1,10 +1,8 @@
-SatLink Lab portable preview
+SatLink Lab V1.0.0
 Developer: Muhammad Syahir Zulkurnain
 
-The package includes the Python runtime and is built with PyInstaller.
-See Python-LICENSE.txt for the interpreter's notices.
-PyInstaller licence information: https://pyinstaller.org/en/stable/license.html
-
-Before public release, review all bundled runtime and dependency notices,
-the rights to application content and brand assets, and the selected source
-licence. MIT is a candidate, not applied by this preview.
+Original software and original associated documentation: MIT (see LICENSE).
+Python runtime: Python-LICENSE.txt.
+PyInstaller build tooling: https://pyinstaller.org/en/stable/license.html
+Third-party materials and branding remain subject to their own rights.
+No institutional endorsement is claimed. This is educational software.

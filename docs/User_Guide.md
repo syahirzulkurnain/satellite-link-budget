@@ -1,22 +1,27 @@
 # SatLink Lab — User Guide
 
-Development edition V0.6.1 | Muhammad Syahir Zulkurnain
+Version 1.0.0 | Muhammad Syahir Zulkurnain
 
 ## 1. Start and stop
 
-This edition requires an installed Python interpreter; portable V1.0 is planned.
-Open PowerShell inside the extracted repository folder and run:
+**Windows portable:** Extract the entire downloaded Windows x64 ZIP.
+Double-click SatLinkLab.exe, keeping its _internal folder beside the executable.
+The default browser should open automatically. Keep the console open; press
+Ctrl+C when finished. No separate Python installation is needed for the package.
+
+**Source (Windows, Linux or macOS):** With a suitable Python 3 interpreter installed,
+open a terminal in the repository and run:
 
 ```powershell
-python app.py
+python launcher.py
 ```
 
-Open http://127.0.0.1:8000 in Chrome or Edge. Leave the terminal running.
-The application does not require internet access during normal operation.
-Do not open web/index.html directly. Stop the local server with Ctrl+C.
-If port 8000 is occupied, use `python app.py --port 8001` and open
-http://127.0.0.1:8001. If the interface does not load, check that the Python
-server is still running and the repository files were fully extracted.
+On Linux/macOS use python3 launcher.py. The launcher prints the local address
+and opens your browser. If the usual port is unavailable it tries an OS-assigned
+port. If the browser does not open automatically, copy the printed address
+into your browser. Do not open web/index.html directly. Use Ctrl+C to stop.
+Internet is not required during normal operation. The Windows x64 preview was
+tested on the developer's PC; clean-PC and macOS acceptance remain pending.
 
 ## 2. Orbital labs
 

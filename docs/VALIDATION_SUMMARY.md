@@ -1,4 +1,4 @@
-# Validation summary — V0.6.1
+# Validation summary — V1.0.0
 
 ## Evidence recorded during development
 
@@ -10,7 +10,7 @@
 | Combined workbook comparator count | 177/177 | These selected outputs only, not every workbook cell |
 | Windows automated suite V0.5.0 | 106/106 | Developer's terminal transcript |
 | V0.6.0 automated suite | 111/111 | Assistant build environment; developer confirmed visual branding check |
-| V0.6.1 automated suite | 118/118 | Assistant build environment; Windows rerun pending |
+| V0.6.1 automated suite | 118/118 | Assistant and Windows developer environments |
 | V0.6.1 calculator default comparison | 29/29 | All result vectors exactly equal to V0.6.0 |
 | P09 browser UAT | 23 pass / 6 partial / 0 fail | 29 calculators; prior seven low observations addressed in V0.6.1 |
 | P09 numerical reference examples | 7/7 | Tester recomputation; not accredited certification |
@@ -29,7 +29,7 @@
   approximate HPBW specifically identified and usually displayed to 2 decimals.
   Small nonzero HPBW values retain significant figures.
 
-Seven regression tests added. Actual Windows browser re-check pending.
+Seven regression tests added. Owner reported visual acceptance.
 No RF or orbital core mathematics changed. Previous workshop validation is
 compatibility with selected cached outputs, not independent scientific validation.
 
@@ -37,9 +37,20 @@ Run `python -m unittest discover -s tests -v` from repository root.
 Existing local workbook scripts can be rerun against an authorised private workbook;
 do not distribute its content or real scenario values in a public repository.
 
-## Remaining acceptance before release
+## Packaging and release acceptance
 
-P11: Windows rerun, targeted browser recheck, owner formula/terminology review
-and material corrections if found. P12: portable packaging. P13: offline
-clean-PC test. P14: GitHub release approval, rights/permissions review and
-final licence decision. No public release is claimed at this stage.
+- V0.6.1: 125/125 tests passed on Windows after launcher remediation.
+- Packaged Windows x64 self-test passed: 29 calculator calls and three local
+  branding assets. Owner reported successful executable launch without alert.
+- P13: owner accepted the preview; separate clean-PC test was deferred, not passed.
+- V1.0.0: 125/125 tests passed in the assistant build environment; Windows
+  release-build rerun and exact archive acceptance pending.
+- macOS and other package architectures not independently tested.
+- Owner confirmed there is no sensitive information in the repository and
+  declined independent inspection; no independent repository/history audit
+  is claimed.
+
+Course-specific source/abbreviation reconciliation and independent scientific
+certification have not been completed. Material findings should be corrected
+in subsequent maintenance releases if identified. No RF/orbit core changes
+were made in V1.0.0.

@@ -1,4 +1,4 @@
-# Model boundaries and known limitations — V0.6.1
+# Model boundaries and known limitations — V1.0.0
 
 | Area | Boundary |
 |---|---|

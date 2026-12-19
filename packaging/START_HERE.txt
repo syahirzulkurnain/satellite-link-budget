@@ -1,22 +1,19 @@
 SATLINK LAB - Satellite Communications Engineering Laboratory
-Portable Windows development preview V0.6.1
+Version 1.0.0 | Portable Windows distribution
 Developer: Muhammad Syahir Zulkurnain
 
-1. Extract the entire ZIP into a folder. Do not run from inside the ZIP.
-2. Double-click SatLinkLab.exe. Keep its _internal folder next to the EXE.
-3. Your default browser should open automatically. If not, copy the local
-   address shown in the SatLink Lab console into Chrome or Edge.
+1. Extract the entire ZIP. Do not run from inside the ZIP.
+2. Double-click SatLinkLab.exe. Keep _internal beside the EXE.
+3. A browser should open automatically. If not, copy the local address
+   shown in the console into your browser.
 4. Keep the console open while using the application.
 5. Press Ctrl+C in the console (or close it) when finished.
 
-A local port is used, with a free-port fallback if port 8000 is occupied.
-No Python installation, VS Code or internet is required by the packaged app.
-A browser must be installed. Use a Windows machine of the indicated architecture.
-This preview is unsigned and intended for controlled offline acceptance;
-do not disable workplace security controls if execution is blocked.
+No separate Python installation or internet connection is required at runtime.
+A browser and compatible Windows architecture are required. This executable is
+unsigned; follow your organisation's approved software execution procedures.
+Do not disable workplace security controls.
 
-User_Guide.pdf describes training modules; its source-run launch instruction
-is superseded by steps 1-5 above for this portable package.
-
-Training use only. Thermal-noise and simplified orbit models; no operational
-availability guarantee. This is a private test preview, not the V1.0 release.
+See User_Guide.pdf for the modules, LICENSE for the original software licence,
+and notices/ for third-party information. Training only, not operational planning
+or an availability guarantee. Independent clean-PC testing remains pending.

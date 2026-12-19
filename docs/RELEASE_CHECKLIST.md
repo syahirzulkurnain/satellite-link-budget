@@ -1,36 +1,20 @@
-# Project 01 release checklist
+# SatLink Lab V1.0.0 — release acceptance
 
-Target: SatLink Lab V1.0, offline Windows application.
+- [x] P01–P12 development, documentation, tests and portable preview.
+- [x] Owner reported V0.6.1 Windows x64 preview launched without alert.
+- [x] P13 accepted by owner; separate clean-PC offline validation deferred.
+- [x] Owner confirms repository has no sensitive information and declines
+  further assistant inspection; current files and Git history not audited
+  independently by the assistant.
+- [x] Owner selects MIT for original software.
+- [x] Final release documentation/version prepared.
+- [ ] Confirm permission to publicly distribute original training-derived
+  content and branding, and remaining third-party runtime notices.
+- [ ] Rerun 125 tests on Windows on this exact V1.0.0 source.
+- [ ] Build and verify exact V1.0.0 ZIP, checksum and executable launch.
+- [ ] Commit and push versioned source, not build artifacts.
+- [ ] Owner publishes verified repository and attaches release assets.
+- [ ] Confirm links, version and download after publishing.
 
-## P11 — Acceptance & documentation
-- [x] P09 low-severity maintenance changes implemented and regression-tested.
-- [x] Draft public README, user guide, technical overview and validation summary.
-- [ ] Review/merge README draft into repository root README (links are root-relative).
-- [ ] Windows Python test suite and targeted browser check.
-- [ ] Owner reviews feature outputs, equations, units and terminology; resolve material findings.
-- [ ] Confirm no unwanted content or unsupported accuracy claims.
-
-## P12 — Portable package
-- [ ] Build supported Windows launch package with local branding and icon.
-- [ ] Make start/stop simple; no dependency on a VPS or third-party CDN.
-- [ ] Preserve loopback-only service and packaged resource paths.
-- [ ] Test from an extracted folder with spaces and non-admin account.
-- [ ] Record package contents, dependencies and supported Windows environment.
-
-## P13 — Offline acceptance
-- [ ] Try on another Windows PC, preferably without Python or developer tools.
-- [ ] Disconnect network; confirm startup, all labs, calculators and branding.
-- [ ] Confirm proper shutdown, repeat launch and readable instructions.
-- [ ] Record user acceptance, version and archive checksum.
-
-## P14 — GitHub release
-- [ ] Audit tracked files AND repository history for private course materials,
-  operational data, local paths, credentials, personal data and authorised assets.
-- [ ] Confirm distribution rights, acknowledgements and final licence; MIT is a candidate.
-- [ ] Finalise V1.0 documentation and changelog; prepare clean portable archive,
-  checksum and release notes; test exact tagged contents.
-- [ ] Confirm owner approval before changing repository visibility or publishing.
-- [ ] Test download and run instructions from the intended recipient viewpoint.
-
-Project 02: enhanced visualisation, animation and a distinct advanced interface.
-Do not expand Project 01's scope to include these items.
+Separate-PC acceptance and macOS compatibility remain unverified; record
+these limitations rather than implying successful tests.

@@ -1,4 +1,4 @@
-# Technical overview — V0.6.1
+# Technical overview — V1.0.0
 
 ## Architecture
 
