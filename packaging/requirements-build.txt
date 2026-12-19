@@ -1,0 +1,2 @@
+# Windows developer build dependency only; no recipient installation needed.
+pyinstaller==6.22.3
