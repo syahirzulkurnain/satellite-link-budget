@@ -18,6 +18,9 @@ LABELS={"gLat":"Earth station / gateway latitude","gLon":"Earth station / gatewa
 def number(data,key):
     if key not in data: raise ValueError(f"Missing input: {key}")
     value=finite(data[key],LABELS.get(key,key))
+    if key in ("gLat","tLat") and abs(value)>90: raise ValueError(f"{LABELS[key]} must be between -90 and 90 degrees")
+    if key in ("gLon","tLon","satLon") and abs(value)>180: raise ValueError(f"{LABELS[key]} must be between -180 and 180 degrees")
+    if key=="alt" and value<=0: raise ValueError("Altitude (km) must be greater than zero")
     if abs(value)>1e12: raise ValueError(f"{key}: numeric input exceeds training range")
     return value
 

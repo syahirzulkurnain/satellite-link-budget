@@ -4,6 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import json
 from src.application import link_payload, geometry_payload, orbit_payload
+from src.calculators import catalog_payload, calculator_payload
 
 WEB_FILE=Path(__file__).resolve().parent/"web"/"index.html"
 MAX_BODY=64*1024
@@ -40,7 +41,7 @@ class LabHandler(BaseHTTPRequestHandler):
         if self.path in ("/","/index.html"):
             self._send(200,WEB_FILE.read_bytes(),"text/html; charset=utf-8")
         elif self.path=="/api/health":
-            self._json(200,{"status":"ok","engine":"Python RF & orbital engine","version":"0.4.1"})
+            self._json(200,{"status":"ok","engine":"Python RF & orbital engine","version":"0.5.0"})
         elif self.path=="/favicon.ico":
             self._send(204,b"","image/x-icon")
         else:
@@ -63,6 +64,8 @@ class LabHandler(BaseHTTPRequestHandler):
                 result=link_payload(data.get("mode"),inputs)
             elif self.path=="/api/geometry": result=geometry_payload(data)
             elif self.path=="/api/orbit": result=orbit_payload(data)
+            elif self.path=="/api/calculators": result=catalog_payload()
+            elif self.path=="/api/calculator": result=calculator_payload(data.get("id"),data.get("inputs"))
             else:
                 self._json(404,{"error":"Not found"});return
             self._json(200,result)
