@@ -1,5 +1,5 @@
 SatLink Lab V1.0.0
-Developer: Muhammad Syahir Zulkurnain
+Developer: Syahir Zulkurnain
 
 Original software and original associated documentation: MIT (see LICENSE).
 Python runtime: Python-LICENSE.txt.
