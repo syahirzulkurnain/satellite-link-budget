@@ -5,7 +5,7 @@
 **Satellite Communications Engineering Laboratory**  
 *From Orbital Mechanics to End-to-End Link Performance*
 
-Developed by **Muhammad Syahir Zulkurnain**.
+Developed by **Syahir Zulkurnain**.
 
 SatLink Lab is an offline, interactive engineering training application derived from
 the developer's satellite link budget learning workbook. It helps learners
