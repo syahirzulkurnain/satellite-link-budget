@@ -1,6 +1,6 @@
 SATLINK LAB - Satellite Communications Engineering Laboratory
 Version 1.0.0 | Portable Windows distribution
-Developer: Muhammad Syahir Zulkurnain
+Developer: Syahir Zulkurnain
 
 1. Extract the entire ZIP. Do not run from inside the ZIP.
 2. Double-click SatLinkLab.exe. Keep _internal beside the EXE.
