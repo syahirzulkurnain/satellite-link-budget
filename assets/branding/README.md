@@ -2,7 +2,7 @@
 
 Satellite Communications Engineering Laboratory
 From Orbital Mechanics to End-to-End Link Performance
-Developed by Muhammad Syahir Zulkurnain
+Developed by Syahir Zulkurnain
 
 Palette: Navy #13263E; Teal #007E80; Amber #FFC265.
 The brand assets were generated and supplied by the developer.
