@@ -4,7 +4,7 @@ Build: V0.6.0 | 20 December 2026 | Project 01
 ## Identity
 - SatLink Lab — Satellite Communications Engineering Laboratory
 - Tagline: From Orbital Mechanics to End-to-End Link Performance
-- Developer: Muhammad Syahir Zulkurnain
+- Developer: Syahir Zulkurnain
 - Colours: #13263E (navy), #007E80 (teal), #FFC265 (amber)
 - GitHub repository: syahirzulkurnain/satellite-link-budget (unchanged)
 
