@@ -1,6 +1,6 @@
 # SatLink Lab — User Guide
 
-Version 1.0.0 | Muhammad Syahir Zulkurnain
+Version 1.0.0 | Syahir Zulkurnain
 
 ## 1. Start and stop
 
