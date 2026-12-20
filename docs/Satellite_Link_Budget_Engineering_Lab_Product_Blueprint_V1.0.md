@@ -2,7 +2,7 @@
 ## Product Blueprint V1.0
 
 **Project:** satellite-link-budget  
-**Owner:** Muhammad Syahir Zulkurnain  
+**Owner:** Syahir Zulkurnain  
 **Date:** 20 December 2026  
 **Status:** Product scope agreed; implementation and detailed engineering validation pending.
 
