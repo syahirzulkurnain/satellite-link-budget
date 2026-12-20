@@ -7,7 +7,7 @@
 
 **Version 1.0.0** · Offline Training · MIT License
 
-Developed by **Muhammad Syahir Zulkurnain**.
+Developed by **Syahir Zulkurnain**.
 
 SatLink Lab is an interactive, offline educational application for satellite communications engineering. It connects orbital geometry, RF fundamentals, modem parameters and end-to-end link performance through guided labs, transparent numerical substitutions and reusable calculators.
 
@@ -156,6 +156,6 @@ This independent educational project does not claim endorsement by any training 
 
 ---
 
-Developed by **Muhammad Syahir Zulkurnain**
+Developed by **Syahir Zulkurnain**
 
 *Continuous learning through practical engineering.*
